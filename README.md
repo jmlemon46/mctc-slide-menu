@@ -133,6 +133,7 @@ Files: `assets/css/header-search.css` and `assets/js/header-search.js`. The open
 - **Ajax Search Pro icons** (magnifier, settings, close, and icons in results) are marked decorative, so checkers don't report missing alternative text.
 - **Divi Toggle and Accordion modules**: Divi's toggle titles can't be reached by keyboard. A button is placed inside each title heading (so it's still a heading for screen readers) and works with Tab, Enter and Space. It reports open or closed with `aria-expanded`, points to its content with `aria-controls`, and shows a blue focus outline. Divi still does the opening and closing, so presets and animations are unchanged. Style the button with `.mctc-toggle-button`.
 - **Skip link and main landmark**: every page starts with a "Skip to main content" link that appears when it gets keyboard focus. It jumps to Divi's `#main-content`, which is marked as the page's main landmark. Styles are in `assets/css/a11y.css`.
+- **Divi Social Media Follow icons** get a screen-reader name from their network, such as "Mountwest on Facebook (opens in a new tab)". A name set in Divi (an `aria-label` in the network's Attributes) is kept.
 - **Divi Video module play button**: with an image overlay, Divi adds an empty play link that checkers report as an empty link. It's labeled "Play video: " plus the video's title (from the YouTube embed) and works as a button, including the Space key.
 
 ## Behavior and design

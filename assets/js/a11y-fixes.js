@@ -80,7 +80,26 @@
     skip.href = `#${main.id}`;
   }
 
-  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable];
+  // Divi's Social Media Follow icons are links with no text a screen reader reads (only an aria-hidden "Follow").
+  // Name each one from its network class, e.g. "Mountwest on Facebook (opens in a new tab)".
+  const NETWORK_NAMES = {
+    facebook: 'Facebook', twitter: 'X (Twitter)', x: 'X', instagram: 'Instagram', linkedin: 'LinkedIn',
+    youtube: 'YouTube', tiktok: 'TikTok', pinterest: 'Pinterest', flickr: 'Flickr', vimeo: 'Vimeo',
+    tumblr: 'Tumblr', snapchat: 'Snapchat', threads: 'Threads', bluesky: 'Bluesky', rss: 'RSS feed',
+  };
+  function labelSocialIcons(root) {
+    find(root, '.et_pb_social_network_link').forEach(item => {
+      const link = item.querySelector('a.icon');
+      if (!link || link.hasAttribute('aria-label')) return;
+      const network = Array.from(item.classList).find(name => name.startsWith('et-social-'))?.slice('et-social-'.length);
+      if (!network) return;
+      const name = NETWORK_NAMES[network] || network.charAt(0).toUpperCase() + network.slice(1);
+      const newTab = link.target === '_blank' ? ' (opens in a new tab)' : '';
+      link.setAttribute('aria-label', `Mountwest on ${name}${newTab}`);
+    });
+  }
+
+  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons];
 
   // root itself plus its descendants that match the selector.
   function find(root, selector) {
