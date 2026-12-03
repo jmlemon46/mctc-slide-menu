@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MCTC Site Tools
  * Description: Site features for Mountwest: the slide-in hamburger menu ([mctc_menu desktop="Menu Name"]), the header search drop-down, and accessibility fixes for Divi and Ajax Search Pro.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Plugin URI: https://github.com/jmlemon46/mctc-slide-menu
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -41,11 +41,22 @@ add_action( 'wp_enqueue_scripts', function () {
         wp_enqueue_style( 'mctc-header-search', plugins_url( $search_css, __FILE__ ), array(), (string) filemtime( plugin_dir_path( __FILE__ ) . $search_css ) );
         wp_enqueue_script( 'mctc-header-search', plugins_url( $search_js, __FILE__ ), array(), (string) filemtime( plugin_dir_path( __FILE__ ) . $search_js ), true );
 
-        // Accessibility fixes for markup from Divi and Ajax Search Pro (unlabeled icons, empty video play links).
+        // Accessibility fixes for markup from Divi and Ajax Search Pro (unlabeled icons, empty video play links,
+        // keyboard-unusable toggles, missing main landmark) and the skip link's styles.
+        $a11y_css = 'assets/css/a11y.css';
+        wp_enqueue_style( 'mctc-a11y', plugins_url( $a11y_css, __FILE__ ), array(), (string) filemtime( plugin_dir_path( __FILE__ ) . $a11y_css ) );
         $a11y_js = 'assets/js/a11y-fixes.js';
         wp_enqueue_script( 'mctc-a11y-fixes', plugins_url( $a11y_js, __FILE__ ), array(), (string) filemtime( plugin_dir_path( __FILE__ ) . $a11y_js ), true );
     }
 } );
+
+// "Skip to main content" link, the first thing keyboard users reach on every page. Its target, Divi's
+// #main-content, is marked as the main landmark by assets/js/a11y-fixes.js (which also adds this link if a theme
+// doesn't call wp_body_open). Left out of the Divi Visual Builder.
+add_action( 'wp_body_open', function () {
+    if ( isset( $_GET['et_fb'] ) || ( function_exists( 'et_core_is_fb_enabled' ) && et_core_is_fb_enabled() ) ) { return; }
+    echo '<a class="mctc-skip-link" href="#main-content">Skip to main content</a>';
+}, 1 );
 
 add_filter( 'nav_menu_item_id', function ( $id, $item, $args ) {
     return isset( $args->mctc_instance ) ? $args->mctc_instance . '-item-' . $item->ID : $id;

@@ -1,0 +1,52 @@
+/*
+ * MCTC accessibility styles, paired with assets/js/a11y-fixes.js and the skip link in mctc-slide-menu.php.
+ */
+
+/* Skip link: the first thing Tab reaches on every page. Hidden until it has keyboard focus. */
+.mctc-skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100000; /* above Divi's sticky header and the WordPress admin bar */
+  padding: .75rem 1.25rem;
+  background: var(--mctc-navy, #004167);
+  color: var(--mctc-white, #fff) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  transform: translateY(-120%);
+}
+.mctc-skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--mctc-white, #fff);
+  outline-offset: -6px;
+}
+/* Below the WordPress admin bar when signed in. */
+body.admin-bar .mctc-skip-link:focus { top: 32px; }
+@media (max-width: 782px) { body.admin-bar .mctc-skip-link:focus { top: 46px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mctc-skip-link { transition: transform .15s ease; }
+}
+/* The main area takes focus from the skip link; it doesn't need an outline around the whole page. */
+[role="main"][tabindex="-1"]:focus { outline: none; }
+
+/* Toggle and Accordion titles: the button inside the heading looks exactly like the heading did. */
+.et_pb_toggle_title .mctc-toggle-button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.et_pb_toggle_title .mctc-toggle-button:focus-visible {
+  outline: 3px solid var(--mctc-blue, #2075bc);
+  outline-offset: 4px;
+  border-radius: 2px;
+}

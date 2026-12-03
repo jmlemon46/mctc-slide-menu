@@ -34,7 +34,53 @@
     play.click();
   });
 
-  const fixes = [hideAspIcons, labelVideoPlayButtons];
+  // Divi's Toggle and Accordion modules use a plain <h3 class="et_pb_toggle_title"> as the control, which the
+  // keyboard can't reach. Put a real <button> inside the heading (it stays a heading for screen readers) and
+  // report open/closed with aria-expanded. Divi's own click handler on the title still does the opening.
+  let toggleCount = 0;
+  function makeTogglesKeyboardUsable(root) {
+    find(root, '.et_pb_toggle_title').forEach(title => {
+      if (title.querySelector('.mctc-toggle-button')) return;
+      const toggle = title.closest('.et_pb_toggle');
+      const content = toggle?.querySelector(':scope > .et_pb_toggle_content');
+      if (!toggle || !content) return;
+      if (!content.id) content.id = `mctc-toggle-content-${++toggleCount}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mctc-toggle-button';
+      button.setAttribute('aria-controls', content.id);
+      button.append(...title.childNodes);
+      title.append(button);
+      syncToggle(toggle);
+      // Divi switches et_pb_toggle_open / et_pb_toggle_close when its slide animation ends.
+      new MutationObserver(() => syncToggle(toggle)).observe(toggle, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+  function syncToggle(toggle) {
+    const button = toggle.querySelector(':scope > .et_pb_toggle_title > .mctc-toggle-button');
+    const expanded = String(toggle.classList.contains('et_pb_toggle_open'));
+    if (button && button.getAttribute('aria-expanded') !== expanded) button.setAttribute('aria-expanded', expanded);
+  }
+
+  // Divi pages have no <main> landmark. Mark the main content area as one so screen readers can jump to it,
+  // and let it take focus from the skip link (added by mctc-slide-menu.php, or below if the theme skipped it).
+  function addMainLandmark() {
+    if (document.querySelector('main, [role="main"]')) return;
+    const main = document.getElementById('main-content') || document.getElementById('et-main-area');
+    if (!main) return;
+    main.setAttribute('role', 'main');
+    main.setAttribute('tabindex', '-1');
+    let skip = document.querySelector('.mctc-skip-link');
+    if (!skip) {
+      skip = document.createElement('a');
+      skip.className = 'mctc-skip-link';
+      skip.textContent = 'Skip to main content';
+      document.body.prepend(skip);
+    }
+    skip.href = `#${main.id}`;
+  }
+
+  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable];
 
   // root itself plus its descendants that match the selector.
   function find(root, selector) {
@@ -44,6 +90,7 @@
   }
 
   function init() {
+    addMainLandmark();
     fixes.forEach(fix => fix(document.body));
     new MutationObserver(mutations => {
       mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
