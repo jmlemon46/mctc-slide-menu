@@ -99,7 +99,32 @@
     });
   }
 
-  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons];
+  // Section sidebar menus (Divi Library "Sidebar Menu - ..." components: a Group with class mctc-sidebar-nav that
+  // loops a WordPress menu into Link modules). Divi doesn't mark the link to the page you're on, so set
+  // aria-current="page" on it (screen readers say "current page"; the Sidebar Menu Link preset styles it), and
+  // say so when a link opens in a new tab.
+  const samePath = href => {
+    try {
+      const url = new URL(href, location.href);
+      const trim = path => path.replace(/\/+$/, '') || '/';
+      return url.origin === location.origin && trim(url.pathname) === trim(location.pathname);
+    } catch (e) {
+      return false;
+    }
+  };
+  function markSidebarMenus(root) {
+    find(root, '.mctc-sidebar-nav a[href]').forEach(link => {
+      if (samePath(link.href)) link.setAttribute('aria-current', 'page');
+      if (link.target === '_blank' && !link.querySelector('.mctc-new-tab')) {
+        const note = document.createElement('span');
+        note.className = 'mctc-new-tab';
+        note.textContent = ' (opens in a new tab)';
+        (link.querySelector('.et_pb_link_text') || link).append(note);
+      }
+    });
+  }
+
+  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus];
 
   // root itself plus its descendants that match the selector.
   function find(root, selector) {
