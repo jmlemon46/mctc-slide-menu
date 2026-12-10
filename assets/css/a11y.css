@@ -63,3 +63,29 @@ body.admin-bar .mctc-skip-link:focus { top: 32px; }
   white-space: nowrap;
   border: 0;
 }
+
+/* Header dropdowns: the toggle button sits over Divi's arrow at the right end of each parent link, so the menu
+   looks the same; it's only visible as a focus outline when reached with the keyboard. */
+.et-menu-nav li.mctc-has-toggle { position: relative; }
+.et-menu-nav .mctc-submenu-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.et-menu-nav .mctc-submenu-toggle:focus-visible {
+  outline: 3px solid var(--mctc-blue, #2075bc);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* Opened by the toggle button (Divi's own classes only follow the mouse). */
+.et-menu-nav li.mctc-submenu-open > ul.sub-menu {
+  visibility: visible !important;
+  opacity: 1 !important;
+}

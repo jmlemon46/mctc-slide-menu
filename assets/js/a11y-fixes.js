@@ -124,7 +124,56 @@
     });
   }
 
-  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus];
+  // Divi's Menu module opens dropdowns only on mouse hover, so Tab skips every submenu link in the header.
+  // Add a small button beside each parent link (over Divi's arrow, so nothing looks different) that opens and
+  // closes its submenu, with aria-expanded. Escape closes it and returns focus to the button; so does moving
+  // focus or clicking outside it. The parent link itself still goes to its page.
+  let submenuCount = 0;
+  function makeHeaderDropdownsKeyboardUsable(root) {
+    find(root, '.et-menu-nav > ul.et-menu li.menu-item-has-children').forEach(item => {
+      const link = item.querySelector(':scope > a');
+      const submenu = item.querySelector(':scope > ul.sub-menu');
+      if (!link || !submenu || item.querySelector(':scope > .mctc-submenu-toggle')) return;
+      if (!submenu.id) submenu.id = `mctc-submenu-${++submenuCount}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mctc-submenu-toggle';
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-controls', submenu.id);
+      button.setAttribute('aria-label', `${link.textContent.trim()} submenu`);
+      link.after(button);
+      item.classList.add('mctc-has-toggle');
+      button.addEventListener('click', () => setSubmenu(item, button.getAttribute('aria-expanded') !== 'true'));
+      item.addEventListener('focusout', event => {
+        if (!item.contains(event.relatedTarget)) setSubmenu(item, false);
+      });
+      item.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !item.classList.contains('mctc-submenu-open')) return;
+        event.stopPropagation(); // Close only the innermost open submenu.
+        setSubmenu(item, false);
+        button.focus();
+      });
+    });
+  }
+  function setSubmenu(item, open) {
+    const button = item.querySelector(':scope > .mctc-submenu-toggle');
+    if (!button) return;
+    if (open) {
+      // Only one dropdown at a time among siblings.
+      item.parentElement.querySelectorAll(':scope > .mctc-submenu-open').forEach(other => {
+        if (other !== item) setSubmenu(other, false);
+      });
+    }
+    item.classList.toggle('mctc-submenu-open', open);
+    button.setAttribute('aria-expanded', String(open));
+  }
+  document.addEventListener('click', event => {
+    document.querySelectorAll('.et-menu-nav .mctc-submenu-open').forEach(item => {
+      if (!item.contains(event.target)) setSubmenu(item, false);
+    });
+  });
+
+  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus, makeHeaderDropdownsKeyboardUsable];
 
   // root itself plus its descendants that match the selector.
   function find(root, selector) {
