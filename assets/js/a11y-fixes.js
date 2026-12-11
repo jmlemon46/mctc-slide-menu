@@ -173,7 +173,27 @@
     });
   });
 
-  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus, makeHeaderDropdownsKeyboardUsable];
+  // Divi builds the phone menu by copying the header menu, so every menu id appears twice, and the copy
+  // also gets the dropdown buttons above, which do nothing there (Divi's phone menu has its own).
+  // Remove the copied buttons and the repeated ids from the copy.
+  function cleanPhoneMenuCopy(root) {
+    const menus = root.closest?.('.et_mobile_menu') ? [root.closest('.et_mobile_menu')] : find(root, '.et_mobile_menu');
+    menus.forEach(menu => {
+      menu.querySelectorAll('.mctc-submenu-toggle').forEach(button => button.remove());
+      menu.querySelectorAll('.mctc-has-toggle, .mctc-submenu-open').forEach(item => item.classList.remove('mctc-has-toggle', 'mctc-submenu-open'));
+      menu.querySelectorAll('[id]').forEach(el => {
+        const same = document.querySelectorAll(`[id="${CSS.escape(el.id)}"]`);
+        if (Array.from(same).some(other => other !== el && !menu.contains(other))) el.removeAttribute('id');
+      });
+    });
+  }
+
+  // Embedded frames need a title for screen readers. The footer's accreditation seal (Yoshki) has none.
+  function titleFrames(root) {
+    find(root, 'iframe[src*="yoshki.com"]:not([title])').forEach(frame => frame.setAttribute('title', 'HLC accreditation seal'));
+  }
+
+  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus, makeHeaderDropdownsKeyboardUsable, cleanPhoneMenuCopy, titleFrames];
 
   // root itself plus its descendants that match the selector.
   function find(root, selector) {

@@ -89,3 +89,30 @@ body.admin-bar .mctc-skip-link:focus { top: 32px; }
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* Body text links are underlined so they don't rely on color alone (WCAG 1.4.1). Only links inside page
+   content text (Text, Toggle, Tabs, Blurb, Person and Testimonial text); menus, sidebar menu links,
+   breadcrumbs, buttons, headings and the header/footer keep their own styles. */
+.et-l--post :is(.et_pb_text_inner, .et_pb_toggle_content, .et_pb_tab, .et_pb_blurb_description,
+  .et_pb_team_member_description, .et_pb_testimonial_description_inner)
+  a:not(.et_pb_button):not(.wp-block-button__link):not(:is(h1, h2, h3, h4, h5, h6) a) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+.et-l--post :is(.et_pb_text_inner, .et_pb_toggle_content, .et_pb_tab, .et_pb_blurb_description,
+  .et_pb_team_member_description, .et_pb_testimonial_description_inner)
+  a:not(.et_pb_button):not(.wp-block-button__link):not(:is(h1, h2, h3, h4, h5, h6) a):is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+/* Keyboard focus is always visible (WCAG 2.4.7). The theme removes the outline from header, breadcrumb and footer
+   links; this puts a navy ring back on anything that has none of its own, and a white one on the blue footer. */
+a[href]:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid var(--mctc-navy, #004167);
+  outline-offset: 2px;
+}
+.et-l--footer a[href]:focus-visible, .et-l--footer button:focus-visible, .et-l--footer [role="button"]:focus-visible {
+  outline-color: var(--mctc-white, #fff);
+}

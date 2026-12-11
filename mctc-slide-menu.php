@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MCTC Site Tools
  * Description: Site features for Mountwest: the slide-in hamburger menu ([mctc_menu desktop="Menu Name"]), the header search drop-down, and accessibility fixes for Divi and Ajax Search Pro.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Plugin URI: https://github.com/jmlemon46/mctc-slide-menu
  * Requires at least: 6.0
  * Requires PHP: 7.4
