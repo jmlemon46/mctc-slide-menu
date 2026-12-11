@@ -105,3 +105,14 @@ body.admin-bar .mctc-skip-link:focus { top: 32px; }
   a:not(.et_pb_button):not(.wp-block-button__link):not(:is(h1, h2, h3, h4, h5, h6) a):is(:hover, :focus-visible) {
   text-decoration-thickness: 2px;
 }
+
+/* Keyboard focus is always visible (WCAG 2.4.7). The theme removes the outline from header, breadcrumb and footer
+   links; this puts a navy ring back on anything that has none of its own, and a white one on the blue footer. */
+a[href]:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid var(--mctc-navy, #004167);
+  outline-offset: 2px;
+}
+.et-l--footer a[href]:focus-visible, .et-l--footer button:focus-visible, .et-l--footer [role="button"]:focus-visible {
+  outline-color: var(--mctc-white, #fff);
+}
