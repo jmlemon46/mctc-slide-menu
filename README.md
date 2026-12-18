@@ -141,6 +141,11 @@ Files: `assets/css/header-search.css` and `assets/js/header-search.js`. The open
 - **Phone menu copy**: Divi builds the phone menu by copying the header menu, which repeats every menu id and copies the dropdown buttons (which do nothing there). The copy loses the repeated ids and the extra buttons.
 - **Footer accreditation seal**: the Yoshki seal iframe gets the title "HLC accreditation seal".
 - **Divi Video module play button**: with an image overlay, Divi adds an empty play link that checkers report as an empty link. It's labeled "Play video: " plus the video's title (from the YouTube embed) and works as a button, including the Space key.
+- **Menu arrows**: the header dropdown arrows are an icon-font letter that screen readers read as part of the link ("About 3"). The letter gets empty alternative text, so the links read "About", "Students"... A dropdown opened with its keyboard button also shows at once, so the next Tab reaches its first link.
+- **Header fit on laptops**: between 981px and 1320px the menu ran into the logo. The logo and menu spacing are tightened there.
+- **Scrolling tables**: a table box that scrolls sideways on phones (e.g. the Paying for College budget table) becomes focusable, so the keyboard can scroll it with the arrow keys. It's named after the heading before it, e.g. "Financial Aid Budgets for 2026-27 (scrolls sideways)".
+- **Focus not hidden**: when the footer's floating "What Can I Study?" button (or any other fixed box at the bottom of the screen) would cover the item that has keyboard focus, the page scrolls just enough to show it. That button also gets a two-color focus ring, so it shows on white pages and the blue footer.
+- **Divi Slider controls**: the arrows and dots are named ("Previous slide", "Show slide 2 of 9"), work as buttons with Space, and the current dot reports `aria-pressed`. Dots get a larger click area without looking different.
 
 ## Behavior and design
 - **Desktop (`columns`)**: a right-hand drawer up to 840px wide showing the whole menu as a sitemap. Each main page is a blue heading with its sub pages listed beneath, flowing into up to three columns. Nothing needs to be clicked open.
