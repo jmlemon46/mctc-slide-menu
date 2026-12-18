@@ -193,7 +193,118 @@
     find(root, 'iframe[src*="yoshki.com"]:not([title])').forEach(frame => frame.setAttribute('title', 'HLC accreditation seal'));
   }
 
-  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus, makeHeaderDropdownsKeyboardUsable, cleanPhoneMenuCopy, titleFrames];
+
+  // Wide tables sit in boxes that scroll sideways on phones (e.g. the Paying for College cost table). A box like that
+  // can't be scrolled with the keyboard unless it can take focus, so make it focusable and name it as a region.
+  // Checked again on resize, since a box only scrolls on narrow screens.
+  const SCROLL_SELECTOR = '.et-l--post div, .et-l--post figure';
+  function makeScrollBoxesFocusable(root) {
+    find(root, SCROLL_SELECTOR).forEach(box => {
+      if (!box.querySelector('table')) return;
+      const style = getComputedStyle(box);
+      if (!/(auto|scroll)/.test(style.overflowX)) return;
+      const scrolls = box.scrollWidth > box.clientWidth + 1;
+      if (scrolls && !box.hasAttribute('tabindex')) {
+        box.setAttribute('tabindex', '0');
+        box.dataset.mctcScrollBox = 'true';
+        if (!box.hasAttribute('role')) box.setAttribute('role', 'region');
+        if (!box.hasAttribute('aria-label') && !box.hasAttribute('aria-labelledby')) {
+          // Name it after the table's caption, or the heading right before it.
+          const heading = box.previousElementSibling?.matches('h2, h3, h4, h5, h6') ? box.previousElementSibling : null;
+          const name = box.querySelector('caption')?.textContent.trim() || heading?.textContent.trim() || 'Table';
+          box.setAttribute('aria-label', `${name} (scrolls sideways)`);
+        }
+      } else if (!scrolls && box.dataset.mctcScrollBox) {
+        // Wide screen now: nothing to scroll, so take it back out of the Tab order.
+        box.removeAttribute('tabindex');
+        box.removeAttribute('role');
+        box.removeAttribute('aria-label');
+        delete box.dataset.mctcScrollBox;
+      }
+    });
+  }
+  // Left and Right arrows scroll the focused box (some browsers only do this for boxes they made focusable).
+  document.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || !(event.target instanceof Element)) return;
+    if (!event.target.dataset.mctcScrollBox || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    event.target.scrollBy({ left: event.key === 'ArrowRight' ? 60 : -60 });
+  });
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => makeScrollBoxesFocusable(document.body), 200);
+  });
+
+  // Divi's Slider module draws its arrows and dots as empty-looking links (href="#", text "Previous", "1", "2"...).
+  // Name them, mark them as buttons, say which dot is the current slide, and let Space press them.
+  // Divi adds the controls only when a slider first scrolls into view, so this also runs on those added controls.
+  function labelSliderControls(root) {
+    const sliders = find(root, '.et_pb_slider');
+    const owner = root.closest?.('.et_pb_slider');
+    if (owner && !sliders.includes(owner)) sliders.push(owner);
+    sliders.forEach(slider => {
+      slider.querySelectorAll('.et-pb-arrow-prev, .et-pb-arrow-next').forEach(arrow => {
+        if (arrow.dataset.mctcLabeled) return;
+        arrow.dataset.mctcLabeled = 'true';
+        arrow.setAttribute('role', 'button');
+        arrow.setAttribute('aria-label', arrow.classList.contains('et-pb-arrow-prev') ? 'Previous slide' : 'Next slide');
+      });
+      const dots = Array.from(slider.querySelectorAll('.et-pb-controllers a'));
+      dots.forEach((dot, i) => {
+        if (dot.dataset.mctcLabeled) return;
+        dot.dataset.mctcLabeled = 'true';
+        dot.setAttribute('role', 'button');
+        dot.setAttribute('aria-label', `Show slide ${i + 1} of ${dots.length}`);
+        const sync = () => dot.setAttribute('aria-pressed', String(dot.classList.contains('et-pb-active-control')));
+        sync();
+        new MutationObserver(sync).observe(dot, { attributes: true, attributeFilter: ['class'] });
+      });
+    });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== ' ' || !(event.target instanceof Element)) return;
+    const control = event.target.closest('.et_pb_slider a[role="button"]');
+    if (!control) return;
+    event.preventDefault();
+    control.click();
+  });
+
+  // The footer's floating "What Can I Study?" button (and any other fixed or sticky box) can cover the link that has
+  // keyboard focus near the bottom of the screen. Scroll just enough that the focused item shows above it.
+  document.addEventListener('focusin', event => {
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest('dialog, #wpadminbar') || !target.matches(':focus-visible')) return;
+    // Check once the browser has scrolled the item into view, and again a moment later in case it scrolled late.
+    requestAnimationFrame(() => liftAboveFixedBoxes(target));
+    setTimeout(() => liftAboveFixedBoxes(target), 150);
+  });
+  function liftAboveFixedBoxes(target) {
+    if (document.activeElement !== target) return;
+    const r = target.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+    const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1);
+    let lift = 0;
+    for (const y of [r.top + 1, r.top + r.height / 2, r.bottom - 1]) {
+      if (y < 0 || y >= innerHeight) continue;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || target.contains(hit) || hit.contains(target)) continue;
+      let el = hit;
+      while (el && el !== document.body) {
+        const pos = getComputedStyle(el).position;
+        if (pos === 'fixed' || pos === 'sticky') {
+          const cover = el.getBoundingClientRect();
+          if (cover.top > innerHeight / 2) lift = Math.max(lift, r.bottom - cover.top + 12);
+          break;
+        }
+        el = el.parentElement;
+      }
+    }
+    if (lift > 0) window.scrollBy({ top: lift, behavior: 'instant' });
+  }
+
+  const fixes = [hideAspIcons, labelVideoPlayButtons, makeTogglesKeyboardUsable, labelSocialIcons, markSidebarMenus, makeHeaderDropdownsKeyboardUsable, cleanPhoneMenuCopy, titleFrames,
+    makeScrollBoxesFocusable, labelSliderControls];
 
   // root itself plus its descendants that match the selector.
   function find(root, selector) {
@@ -210,6 +321,8 @@
         if (node.nodeType === 1) fixes.forEach(fix => fix(node));
       }));
     }).observe(document.body, { childList: true, subtree: true });
+    // Fonts and images change widths after load, so check the scrolling table boxes again then.
+    window.addEventListener('load', () => makeScrollBoxesFocusable(document.body));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

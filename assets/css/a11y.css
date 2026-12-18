@@ -116,3 +116,39 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:not([tabindex="-1"]):f
 .et-l--footer a[href]:focus-visible, .et-l--footer button:focus-visible, .et-l--footer [role="button"]:focus-visible {
   outline-color: var(--mctc-white, #fff);
 }
+
+/* Header dropdown arrows are an icon-font letter ("3") that screen readers read out as part of the link name
+   ("About 3"). Give the drawn letter empty alternative text so the links are just "About", "Students"... The same
+   for the letter behind Divi's own phone menu icon. Browsers without this syntax ignore it and keep Divi's arrow. */
+.et-menu-nav ul.et-menu li.menu-item-has-children > a:first-child::after { content: "3" / ""; }
+.et_pb_menu .et_mobile_nav_menu .mobile_menu_bar::before { content: "a" / ""; }
+
+/* A dropdown opened with its keyboard button shows at once, so the next Tab lands on its first link
+   (Divi fades visibility in, which briefly leaves the links unreachable). */
+.et-menu-nav li.mctc-submenu-open > ul.sub-menu { transition: none !important; }
+
+/* The header menu ran into the logo between Divi's phone breakpoint (980px) and about 1300px: at 981-1150px the
+   menu is too wide, and from 1200px Divi switches to the 350px logo and 18px menu text. Tighten both there. */
+@media (min-width: 981px) and (max-width: 1150px) {
+  .et-l--header .et_pb_image:has(img[src*="Mountwest-Logo"]) { max-width: 180px; flex-shrink: 0; }
+  .et-l--header .et-menu-nav > ul.et-menu > li { padding-left: 7px; padding-right: 7px; }
+  .et-l--header .et-menu-nav > ul.et-menu > li > a { font-size: 14px !important; }
+}
+@media (min-width: 1151px) and (max-width: 1320px) {
+  .et-l--header .et_pb_image:has(img[src*="Mountwest-Logo"]) { max-width: 230px; flex-shrink: 0; }
+}
+
+/* The footer's floating "What Can I Study?" button sits over white page content as well as the blue footer, so its
+   focus ring needs two colors to show on both. */
+.et-l--footer .et_pb_button:focus-visible {
+  outline: 3px solid var(--mctc-white, #fff);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--mctc-navy, #004167);
+}
+
+/* Slider dots are 7px. Make each one easier to hit (24px+) without changing how it looks. */
+.et_pb_slider .et-pb-controllers a {
+  box-sizing: content-box;
+  border: 9px solid transparent;
+  background-clip: padding-box;
+}
